@@ -1,0 +1,14 @@
+{
+  // ============ 配置分发: 模块名 → 实际配置文件名 ============
+  // (config_path 由 slam_launch.py 以绝对路径传入，指向 mid360_gpu 目录)
+  "global": {
+    "config_global_mapping": "config_global_mapping_gpu.json", // 全局地图/回环
+    "config_logging": "config_logging.json",                  // 日志
+    "config_odometry": "config_odometry_gpu.json",             // 里程计(GPU)
+    "config_preprocess": "config_preprocess.json",             // 点云预处理
+    "config_ros": "config_ros.json",                           // 话题/坐标系/QoS
+    "config_sensors": "config_sensors.json",                   // 外参/时间戳/IMU 噪声
+    "config_sub_mapping": "config_sub_mapping_gpu.json",        // 子图(局部建图)
+    "config_viewer": "config_viewer.json"                      // 显示模块
+  }
+}

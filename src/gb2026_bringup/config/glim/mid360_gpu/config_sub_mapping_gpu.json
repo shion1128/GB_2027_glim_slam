@@ -1,0 +1,21 @@
+{
+  // ============ 子图 / 局部建图 (libsub_mapping.so) ============
+  "sub_mapping": {
+    "enable_imu": true,                        // 子图内是否使用 IMU 因子(关闭则退化为纯 LiDAR 配准)
+    "enable_optimization": true,                // 子图内是否跑 iSAM2 优化(false 时只累积因子与初值)
+    "max_num_keyframes": 10,                     // 一个子图最多几个关键帧，达到上限就合并成一个子图交给全局
+    "keyframe_update_strategy": "OVERLAP",      // 关键帧判据: OVERLAP(重叠率) / DISPLACEMENT(位移+转角)
+    "keyframe_update_min_points": 500,          // 帧点数少于该值时不建关键帧(过滤稀疏/无效帧)
+    "max_keyframe_overlap": 0.75,               // [条件生效: OVERLAP] 与上一关键帧重叠率低于该值才建新关键帧
+    "keyframe_randomsampling_rate": 1.0,        // 建关键帧前随机采样率(1.0=不降采样，<1 加快计算)
+    "keyframe_voxel_resolution": 0.2,  // 关键帧体素分辨率(m)；注释掉则用代码默认 0.5
+    "keyframe_voxelmap_levels": 3,              // 关键帧体素图的多分辨率层数
+    "keyframe_voxelmap_scaling_factor": 2.0,    // 每层分辨率放大倍数
+    "registration_error_factor_type": "VGICP_GPU", // 帧间配准残差因子: VGICP / VGICP_GPU / GICP / NONE (含 GPU 字样则用 GPU 体素图)
+    "create_between_factors": false,            // 是否为相邻关键帧额外加 between 因子
+    "between_registration_type": "GICP",        // [条件生效: create_between_factors=true] between 因子配准类型: GICP / NONE
+    "submap_downsample_resolution": 0.15,       // 子图合并时的体素下采样分辨率(m)；注释掉则用代码默认 0.25
+    "submap_target_num_points": 50000,          // 子图点数上限，超出后随机下采样(-1 = 不限制)
+    "so_name": "libsub_mapping.so"              // 子图模块动态库名(由 glim_ros 读取)
+  }
+}

@@ -1,0 +1,39 @@
+{
+  // ============ GLIM 里程计 (libodometry_estimation_gpu.so) ============
+  // glim 用 nlohmann::json 且已开启 ignore_comments，所以可以直接写 // 注释。
+  // 标注说明: "生效" = 当前就读取使用; "条件生效" = 只在某开关/策略分支下才读取(按你的要求保留, 不算死参数)。
+  "odometry_estimation": {
+    // ---- 优化器 / 状态估计 ----
+    "compute_covs": false,                     // 优化后是否计算最新帧 位姿/速度/零偏 的边际协方差(显著变慢，需要协方差时才开)
+    "fix_imu_bias": false,                     // true: 给 IMU 零偏加强先验(1e3)，等价于把零偏钉死在初值上
+    "full_connection_window_size": 6,           // 与当前帧之前 N 帧建立两两 LiDAR 因子；更早的关键帧也会连到当前帧，超过 smoother_lag 时退化为固定位姿一元因子
+    "init_pose_damping_scale": 10000000000.0,   // 首帧位姿的阻尼因子权重(1e10 ≈ 把第 0 帧位姿钉死为原点)
+    "initialization_mode": "ROBUST",            // 初始状态估计方式: NAIVE(不估计, 用初值) / LOOSE(松耦合) / ROBUST(鲁棒估计重力方向与速度)
+    "initialization_window_size": 3.0,          // 初始化累积时长(秒)，收满这么久的数据才输出初始化结果
+    "isam2_relinearize_skip": 1,                // iSAM2 每 N 次 update 才重线性化一次(越大越快、精度略降)
+    "isam2_relinearize_thresh": 0.001,            // iSAM2 触发重线性化的线性化点变化阈值
+
+    // ---- 关键帧判据: 按 keyframe_update_strategy 三选一，下面三项里未被选中的两项不生效(条件生效，保留) ----
+    "keyframe_delta_rot": 0.5,                  // [条件生效: DISPLACEMENT] 相对上一关键帧旋转超过该值(rad)才建新关键帧
+    "keyframe_delta_trans": 2.0,                 // [条件生效: DISPLACEMENT] 相对上一关键帧位移超过该值(m)才建新关键帧
+    "keyframe_entropy_thresh": 0.99,            // [条件生效: ENTROPY] 信息熵低于 "运行均值 x 该系数" 时才建新关键帧
+    
+    "keyframe_max_overlap": 0.8,                // [条件生效: OVERLAP] 与已有关键帧重叠率低于该值才建新关键帧(0.8 = 与已有帧重合<80% 就建)
+    "keyframe_min_overlap": 0.01,               // [条件生效: OVERLAP] 与新关键帧重叠率低于该值的旧关键帧被边缘化
+    "keyframe_update_strategy": "OVERLAP",      // 关键帧判据: OVERLAP(重叠率) / DISPLACEMENT(位移+转角) / ENTROPY(信息熵)
+    "max_num_keyframes": 25,                    // 同时保留的关键帧上限，超出后按 "重叠/得分/最旧" 策略剔除
+    "num_threads": 4,                           // 点云协方差估计(去畸变前/后各一次)的线程数
+    "save_imu_rate_trajectory": true,           // 每帧是否保存 IMU 频率位姿轨迹(子图导出 traj_imu 时要用)
+    "smoother_lag": 10.0,                       // 固定滞后平滑窗口(秒)，更老的帧被边缘化；也决定关键帧用二元因子还是固定位姿一元因子
+    "so_name": "libodometry_estimation_gpu.so", // 要 dlopen 的里程计模块名(由 glim_ros 读取，不是本模块读)
+    "use_isam2_dogleg": false,                  // iSAM2 是否使用 Dogleg 优化器(默认 Gauss-Newton)
+    "validate_imu": true,                       // 是否检查 IMU 时间戳乱序/跳变等异常并告警
+    // ---- 局部体素地图: 分辨率按中位距离在 [voxel_resolution, voxel_resolution_max] 之间自适应 ----
+    "voxel_resolution": 0.1,                  // 基础(近处)体素分辨率(m)；室内中位距离 3~6m，这个值直接决定生效分辨率
+    "voxel_resolution_dmax": 25.0,             // 自适应插值远端距离(m): 距离 >= 该值用 voxel_resolution_max
+    "voxel_resolution_dmin": 3.0,              // 自适应插值近端距离(m): 距离 <= 该值用 voxel_resolution
+    "voxel_resolution_max": 0.45,              // 远处体素分辨率上限(m)，中间距离线性插值(室外开阔处变粗换鲁棒)
+    "voxelmap_levels": 3,                       // 每帧体素地图的多分辨率层数(粗层用于大范围配准)
+    "voxelmap_scaling_factor": 2.0              // 每层分辨率的放大倍数: 第 i 层 = base x factor^i
+  }
+}

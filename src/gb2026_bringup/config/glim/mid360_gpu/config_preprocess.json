@@ -1,0 +1,32 @@
+{
+  // ============ 点云预处理 (libglim.so 内的 CloudPreprocessor) ============
+  "preprocess": {
+    // ---- 裁剪盒滤波(开关为 false 时下面 4 项不会被读取) ----
+    "enable_cropbox_filter": true,          // 是否启用裁剪盒: 只保留盒内的点
+    "crop_bbox_frame": "lidar",              // 裁剪盒坐标系: lidar | imu
+    "crop_bbox_max": [
+      0.8,
+      0.8,
+      0.8
+    ],                                        // 裁剪盒最大角点(m)
+    "crop_bbox_min": [
+      0.8,
+      0.8,
+      0.8
+    ],                                        // 裁剪盒最小角点(m)
+    // ---- 距离滤波 ----
+    "distance_far_thresh": 45.0,              // 远距离阈值(m): 超过则丢弃(室外保留量程，远端靠体素自适应变粗)
+    "distance_near_thresh": 0.76,             // 近距离阈值(m): 小于则丢弃(去掉自身/安装结构)
+    // ---- 下采样 ----
+    "downsample_resolution": 0.1,            // 下采样体素分辨率(m)
+    "use_random_grid_downsampling": true,     // true: 随机网格下采样(分布更均匀) / false: 普通体素网格下采样
+    "random_downsample_rate": 1.0,            // 每个体素内随机保留点的比例(仅 use_random_grid_downsampling=true 时使用)
+    "random_downsample_target": 0,         // 目标点数: >0 时用 target/点数 覆盖上面的 rate(0=不用)
+    // ---- 其它 ----
+    "k_correspondences": 10,                  // 估计法向/协方差时的邻域点数
+    "num_threads": 4,                         // 预处理线程数
+    "enable_outlier_removal": true,          // 是否启用统计离群点去除(关闭时下面 2 项不读取)
+    "outlier_removal_k": 15,                  // [离群去除] 统计邻域点数
+    "outlier_std_mul_factor": 2.0             // [离群去除] 标准差倍数阈值(越小剔除越激进)
+  }
+}

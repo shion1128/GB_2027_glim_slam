@@ -1,0 +1,37 @@
+livox_ros_driver2:
+  ros__parameters:
+    xfer_format: 0                                      # ★ GLIM 需要 sensor_msgs/PointCloud2: 0-PointCloud2Msg(PointXYZRTL, timestamp 为 FLOAT64 绝对纳秒)。1-LivoxCustomMsg 仅 point_lio 使用
+    multi_topic: 0                                      # 0-All LiDARs share the same topic, 1-One LiDAR one topic
+    data_src: 0                                         # 0-lidar, others-Invalid data src
+    publish_freq: 10.0                                  # frequency of publish, 5.0, 10.0, 20.0, 50.0, etc.
+    output_data_type: 0
+    frame_id: livox_frame
+    user_config_path: $(find-pkg-share gb2026_bringup)/config/mid360_user_config.json
+    cmdline_input_bd_code: livox0000000001
+    lvx_file_path: ""
+
+gb_omni_pid_pursuit_controller:
+  ros__parameters:
+    move_kp: 2.2                             # 机器人线速度控制的比例增益：
+    move_ki: 0.003                              # 机器人线速度控制的积分增益 (Integral Gain)。通常用于消除稳态误差。
+    move_kd: 1.0                              # 机器人线速度控制的微分增益 (Derivative Gain)。用于抑制震荡、提高响应速度
+    lookahead_dist: 0.9                        # 纯追踪前视距离(米)
+    heading_kp: 3.0                           # 机器人航向角（旋转）控制的比例增益 (2 m/s 下跟踪时间常数 0.33 s)
+    heading_ki: 0.001                           # 机器人航向角控制的积分增益
+    heading_kd: 0.55                           # 机器人航向角控制的微分增益
+    approach_dist: 1.2                         # 接近目标点时的距离阈值(米)
+    min_approach_vel: 0.06                    # 接近目标点时允许的最小线速度 (米/秒)。防止在目标点附近完全停车造成停顿。
+    min_approach_angular_vel: 0.06              # ★ 航向环最小角速度兜底 (rad/s)。小航向误差时防止底盘静摩擦挡不住转向；需按实测最小可转动角速度调整
+    max_linear_vel_: 2.0                      # 最大线速度 (m/s)
+    max_angular_vel_: 2.7                     # ★ 最大角速度 (rad/s)
+    max_accel_: 3.0                           # ★ 加速度上限 (m/s²)：
+    xy_goal_tolerance: 0.01                  # ★ 平地位置容差(米)
+    yaw_goal_tolerance: 0.01                 # ★ 平地航向容差(rad),
+    settle_ticks: 10                          # ★ 平地稳定拍数, 7拍=140ms
+
+topological_planner:
+  ros__parameters:
+    # ★ 切换地图: topology_map_zones.yaml (合并 Zone1+Zone2) / topology_map.yaml (新版) / topolog_area1.yaml (旧版 legacy)
+    map_path: "/home/mika/Ichika-feature-pointlio-gicp/src/gb_topological_planner/config/topology_map.yaml"
+    # ★ 最近航点搜索时排除的节点 (起点不应被选为最近点)
+    excluded_start_nodes: ["start_zone"]

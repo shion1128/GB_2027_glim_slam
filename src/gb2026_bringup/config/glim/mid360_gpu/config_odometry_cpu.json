@@ -1,0 +1,36 @@
+// src/gb2026_bringup/config/glim/mid360_gpu/config_odometry_cpu.json
+{
+  // ============ GLIM 里程计 (libodometry_estimation_cpu.so: frame-to-model) ============
+  "odometry_estimation": {
+    "so_name": "libodometry_estimation_cpu.so",
+
+    // ---- 与 GPU 版共用的优化器/初始化参数（从 config_odometry_gpu.json 抄过来）----
+    "initialization_mode": "ROBUST",
+    "initialization_window_size": 3.0,
+    "init_pose_damping_scale": 10000000000.0,
+    "smoother_lag": 10.0,
+    "use_isam2_dogleg": false,
+    "isam2_relinearize_skip": 1,
+    "isam2_relinearize_thresh": 0.1,
+    "fix_imu_bias": false,
+    "compute_covs": false,
+    "validate_imu": true,
+    "save_imu_rate_trajectory": true,   // 子图 re-deskew 要用，保持 true
+    "num_threads": 4,
+
+    // ---- CPU 专用：frame-to-model 局部地图配准 ----
+    "registration_type": "VGICP",       // GICP / VGICP
+    "max_iterations": 15,
+    "lru_thresh": 100,                  // 局部地图滑窗(帧数)，100 = 10 s @10 Hz
+    "target_downsampling_rate": 0.1,    // 插入局部地图时随机采样比例
+
+    // GICP + iVox（registration_type=GICP 时生效）
+    "ivox_resolution": 0.5,             // mid360_cpu 里是 1.0，太粗；0.5 起步
+    "ivox_min_dist": 0.1,
+
+    // VGICP（registration_type=VGICP 时生效）
+    "vgicp_resolution": 0.2,            // mid360_cpu 里是 0.5；室内 0.1~0.2
+    "vgicp_voxelmap_levels": 3,
+    "vgicp_voxelmap_scaling_factor": 2.0
+  }
+}

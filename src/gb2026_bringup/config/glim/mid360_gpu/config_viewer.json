@@ -1,0 +1,37 @@
+{
+  // ============ 显示模块参数 ============
+  // 注意: 当前 config_ros.json 的 extension_modules 只加载了 librviz_viewer.so，
+  //       而 librviz_viewer 不读这个文件(它读 config_ros.json 里的 frame_id/publish_imu2lidar)。
+  //       下面两段分别由 libinteractive_viewer.so / libstandard_viewer.so 读取，
+  //       想用 ImGui 窗口时把它们加到 extension_modules 即可。
+  "interactive_viewer": {
+    "default_z_range": [
+      -2.0,
+      4.0
+    ],                                // 按高度着色的 z 范围(m)
+    "enable_partial_rendering": false, // 是否只渲染部分点(超大点云时提速)
+    "factors_alpha": 0.5,              // 配准因子/对应关系透明度
+    "partial_rendering_budget": 1024,  // 部分渲染每帧最多处理的点数
+    "point_shape_circle": true,        // true = 圆点, false = 方点
+    "point_size": 0.025,               // 点大小(单位由 point_size_metric 决定)
+    "point_size_metric": true,         // true = 以米为单位(随距离变化), false = 以像素为单位
+    "points_alpha": 0.5,               // 点云透明度
+    "viewer_height": 1440,             // 窗口初始高度(像素)
+    "viewer_width": 2560               // 窗口初始宽度(像素)
+  },
+  "standard_viewer": {
+    "default_z_range": [
+      -2.0,
+      4.0
+    ],                                // 按高度着色的 z 范围(m)
+    "enable_partial_rendering": false, // 是否只渲染部分点(超大点云时提速)
+    "factors_alpha": 0.5,              // 配准因子/对应关系透明度
+    "partial_rendering_budget": 1024,  // 部分渲染每帧最多处理的点数
+    "point_shape_circle": true,        // true = 圆点, false = 方点
+    "point_size": 0.025,               // 点大小(单位由 point_size_metric 决定)
+    "point_size_metric": true,         // true = 以米为单位(随距离变化), false = 以像素为单位
+    "points_alpha": 0.5,               // 点云透明度
+    "viewer_height": 1440,             // 窗口初始高度(像素)
+    "viewer_width": 2560               // 窗口初始宽度(像素)
+  }
+}

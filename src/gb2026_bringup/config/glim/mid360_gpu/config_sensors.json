@@ -1,0 +1,25 @@
+{
+  // ============ 传感器外参 / 时间戳 / IMU 噪声 ============
+  // 已删除死参数: T_lidar_camera / intrinsics / distortion_coeffs / distortion_model /
+  //               image_size / global_shutter_camera
+  // 原因: 本版本 glim(libglim.so / libodometry_estimation_*.so / glim_ros)中没有任何代码
+  //       读取这些相机参数(已用源码和 .so 字符串双重确认)，如需相机跟踪再从原模板补回。
+  "sensors": {
+    "T_lidar_imu": [0.011, 0.02329, -0.04412, 0.0, 0.0, 0.0, 1.0], // 外参: IMU 在 LiDAR 坐标系下的位姿 [x,y,z,qx,qy,qz,qw]
+    // ---- 逐点时间戳处理(TimeKeeper) ----
+    "autoconf_perpoint_times": false,        // true: 自动判断点时间戳是相对秒还是纳秒(此时忽略下面 2 项)
+    "autoconf_prefer_frame_time": false,     // [自动判断模式] 帧时间与首点时间冲突时是否优先用帧时间
+    "perpoint_relative_time": false,         // 每点时间戳是否相对时间(false=绝对时间，代码会换算成相对帧的秒)
+    "perpoint_time_scale": 1e-9,             // 每点时间戳→秒的换算系数(Livox 纳秒填 1e-9)
+    // ---- LiDAR 特性 ----
+    "global_shutter_lidar": false,           // true = 所有点视为同一时刻(逐点时间清零、不做运动补偿), false = 旋转/逐点采样需去畸变
+    "intensity_field": "intensity",          // PointCloud2 强度字段名
+    "ring_field": "",                        // PointCloud2 ring/线号字段名(空=没有)
+    // ---- IMU 噪声(IMUIntegration 预积分使用) ----
+    "imu_acc_noise": 1.24966e-2,             // 加速度计白噪声密度
+    "imu_gyro_noise": 1.83241e-4,            // 陀螺白噪声密度
+    "imu_int_noise": 0.001,                  // 预积分(速度/位置积分)噪声
+    "imu_bias_noise_acc": 5.179e-4,          // 加速度计零偏随机游走噪声
+    "imu_bias_noise_gyro": 9.78e-6           // 陀螺零偏随机游走噪声
+  }
+}

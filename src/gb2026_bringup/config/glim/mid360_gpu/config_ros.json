@@ -1,0 +1,36 @@
+{
+  // ============ glim_ros 节点参数 ============
+  "glim_ros": {
+    "acc_scale": 9.80665,                   // 加速度单位换算: 1.0 = m/s^2, 9.80665 = 输入为 g, 0 = 自动判断
+    "ang_scale": 1.0,                       // 角速度单位换算(rad/s 填 1.0)
+    "base_frame_id": "base_footprint",      // 里程计位姿挂到的机体坐标系(空 = 用 imu_frame_id)
+    "enable_global_mapping": true,          // 是否加载全局地图模块(libglobal_mapping.so)
+    "enable_local_mapping": true,            // 是否加载子图模块(libsub_mapping.so)
+    "extension_modules": [                   // 需要加载的扩展模块
+      "libmemory_monitor.so",               //   内存占用监控
+      "librviz_viewer.so"                   //   RViz 可视化(TF/Odometry/点云话题)
+    ],
+    "image_qos": {                          // 图像话题 QoS(仅编译了 cv_bridge 时生效)
+      "profile": "sensor_data"               //   预设: default/system_default/sensor_data/services_default
+    },
+    "image_topic": "/image",                // 图像话题(为空则不订阅)
+    "imu_frame_id": "livox_frame",          // IMU 坐标系名(空 = 从消息 header 自动取)
+    "imu_qos": {                            // IMU 话题 QoS
+      "depth": 1000,                        //   队列深度
+      "profile": "sensor_data"
+    },
+    "imu_time_offset": 0.0,                 // 给 IMU 时间戳加的偏移(s)
+    "imu_topic": "/livox/imu",              // IMU 话题
+    "keep_raw_points": true,                // 是否保留原始点云(可视化/导出用，更占内存)
+    "lidar_frame_id": "livox_frame",        // LiDAR 坐标系名(空 = 自动取)
+    "map_frame_id": "map",                  // 地图坐标系名
+    "odom_frame_id": "odom",                 // 里程计坐标系名
+    "points_qos": {                         // 点云话题 QoS
+      "profile": "sensor_data"
+    },
+    "points_time_offset": 0.0,              // 给点云时间戳加的偏移(s)
+    "points_topic": "/livox/lidar",         // 点云话题
+    "publish_imu2lidar": false,             // 是否发布 IMU→LiDAR 静态 TF
+    "tf_time_offset": 1e-06                 // TF 时间戳附加偏移(s)，避免与点云时间完全相同
+  }
+}

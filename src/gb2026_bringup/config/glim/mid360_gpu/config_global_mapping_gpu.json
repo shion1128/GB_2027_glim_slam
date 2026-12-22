@@ -1,0 +1,24 @@
+{
+  // ============ 全局地图 / 回环位姿图 (libglobal_mapping.so) ============
+  "global_mapping": {
+    "enable_imu": true,                          // 子图之间是否加 IMU 预积分因子(需要子图内 IMU 速度/零偏)
+    "enable_optimization": true,                 // 是否跑 iSAM2 优化(false = 只累积，保存时再优化)
+    "create_between_factors": true,              // 相邻子图之间是否加 between 因子；
+    "between_registration_type": "GICP",          // [条件生效: create_between_factors=true] between 因子类型: GICP / NONE
+    "registration_error_factor_type": "VGICP_GPU", // 子图间配准残差因子: VGICP / VGICP_GPU / GICP / NONE
+    "randomsampling_rate": 1.0,                  // 子图配准前的随机采样率(1.0 = 不降采样)
+    "max_implicit_loop_distance": 100.0,         // 隐式回环搜索半径(m): 只与该距离内的历史子图做匹配
+    "min_implicit_loop_overlap": 0.2,            // 隐式回环所需最小重叠率(代码部分分支内部另取下限 0.25)
+    "submap_voxel_resolution": 0.2,             // 子图体素基础分辨率(m)；室内与 odometry 同步调细
+    "submap_voxel_resolution_max": 0.55,         // 远端子图体素分辨率上限(m)；注意它等于 base 时插值退化为恒定 base
+    "submap_voxel_resolution_dmin": 5.0,         // 自适应插值近端距离(m)
+    "submap_voxel_resolution_dmax": 25.0,        // 自适应插值远端距离(m)
+    "submap_voxelmap_levels": 3,                 // 子图体素图层数；
+    "submap_voxelmap_scaling_factor": 2.0,       // 每层分辨率放大倍数
+    "init_pose_damping_scale": 10000000000.0,    // 第 0 个子图位姿的阻尼权重(1e10 ≈ 钉死)
+    "use_isam2_dogleg": false,                   // iSAM2 是否使用 Dogleg 优化器
+    "isam2_relinearize_skip": 1,                 // iSAM2 每 N 次 update 重线性化一次
+    "isam2_relinearize_thresh": 0.1,             // iSAM2 重线性化阈值
+    "so_name": "libglobal_mapping.so"            // 全局地图模块动态库名(由 glim_ros 读取)
+  }
+}
